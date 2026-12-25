@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para o amor da minha vida</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            vinho: {
+              950: '#1a070d',
+              900: '#2d0c16',
+              800: '#4a1425',
+              700: '#691c34',
+            },
+            roseGold: '#e8b4b8',
+            dourado: '#e6c68b',
+            creme: '#fdf7f5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes floatHeart {
+      0% { transform: translateY(105vh) scale(0.6) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-15vh) scale(1.15) rotate(22deg); opacity: 0; }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .heart-particle {
+      position: fixed;
+      bottom: -40px;
+      pointer-events: none;
+      z-index: 5;
+      animation: floatHeart var(--duration, 11s) linear var(--delay, 0s) infinite;
+      color: rgba(232, 180, 184, 0.45);
+      filter: drop-shadow(0 0 6px rgba(230, 198, 139, 0.25));
+    }
+    .animate-pulse-soft { animation: pulseSoft 2.8s ease-in-out infinite; }
+    .animate-fade-up { animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .glass-card {
+      background: rgba(45, 12, 22, 0.64);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(230, 198, 139, 0.24);
+    }
+    .light-letter {
+      background: linear-gradient(160deg, #fffaf8 0%, #f9ece9 100%);
+      color: #2d0c16;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1a070d; }
+    ::-webkit-scrollbar-thumb { background: #691c34; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-vinho-950 text-creme font-sans antialiased selection:bg-roseGold/30 selection:text-white overflow-x-hidden">
+  <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top,_#4a1425_0%,_#240912_52%,_#120409_100%)]"></div>
+  <div id="hearts-container" aria-hidden="true"></div>
+
+  <!-- Toast de feedback -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-dourado text-vinho-950 font-medium text-sm shadow-2xl border border-white/30 max-w-[92vw] text-center"></div>
+
+  <!-- TELA INICIAL -->
+  <section id="welcome-screen" class="min-h-screen flex flex-col items-center justify-center px-5 py-12 text-center relative z-10">
+    <div class="max-w-lg w-full glass-card rounded-3xl p-7 sm:p-10 shadow-2xl animate-fade-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-vinho-800/80 border border-dourado/30 text-dourado text-xs sm:text-sm tracking-wide mb-6">
+        <span>♥</span>
+        <span>Uma surpresa feita com todo o meu coração</span>
+      </div>
+      <h1 class="font-serif text-4xl sm:text-6xl font-semibold text-white leading-tight tracking-tight mb-4">
+        Para o amor da minha vida
+      </h1>
+      <p class="text-roseGold/95 text-sm sm:text-base leading-relaxed mb-8 max-w-md mx-auto">
+        Nossas fotos, o contador do nosso tempo, nossa música e vários textinhos para você ler no celular.
+      </p>
+      <button id="open-surprise-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-dourado via-[#f0d8a8] to-roseGold text-vinho-950 font-semibold text-base shadow-lg shadow-dourado/20 hover:brightness-105 active:scale-95 transition animate-pulse-soft">
+        Abrir surpresa
+      </button>
+      <p class="mt-6 text-xs text-roseGold/70">
+        Após abrir, adicione várias fotos de uma vez e cole o link da música ou envie um áudio.
+      </p>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main id="main-content" class="hidden relative z-10 pb-24">
+    <header class="sticky top-0 z-30 glass-card border-b border-dourado/20">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <a href="#topo" class="font-serif text-xl sm:text-2xl font-semibold text-dourado truncate">♥ Nosso Cantinho</a>
+        <div class="flex items-center gap-2">
+          <button id="share-btn-top" type="button" class="px-3.5 py-2 rounded-full bg-dourado text-vinho-950 text-xs sm:text-sm font-semibold hover:brightness-105 active:scale-95 transition">
+            Copiar WhatsApp
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="topo" class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 space-y-10">
+      <!-- HERO -->
+      <section class="glass-card rounded-3xl p-6 sm:p-8 text-center animate-fade-up">
+        <p class="text-xs uppercase tracking-[0.22em] text-dourado mb-2">Nossa História</p>
+        <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-white mb-3">Cada detalhe seu mora em mim</h2>
+        <p class="text-roseGold/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Personalize as fotos, a data e hora do namoro, a música e os textinhos. Tudo fica salvo automaticamente neste navegador.
+        </p>
+      </section>
+
+      <!-- 1. CONTADOR DE TEMPO EDITÁVEL (DATA + HORA) -->
+      <section aria-labelledby="counter-title" class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-dourado">Tempo juntos</p>
+            <h3 id="counter-title" class="font-serif text-3xl sm:text-4xl font-semibold text-white">Contador do nosso amor</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="start-datetime-input" class="text-xs text-roseGold">Início (data e hora):</label>
+            <input id="start-datetime-input" type="datetime-local" class="px-3 py-2 rounded-xl bg-vinho-950/80 border border-dourado/35 text-white text-sm focus:outline-none focus:border-dourado" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-vinho-950/65 border border-dourado/20 p-4 text-center">
+            <div id="count-years" class="font-serif text-4xl sm:text-5xl font-bold text-dourado">0</div>
+            <div class="text-xs sm:text-sm text-roseGold/85 mt-1">Anos</div>
+          </div>
+          <div class="rounded-2xl bg-vinho-950/65 border border-dourado/20 p-4 text-center">
+            <div id="count-days" class="font-serif text-4xl sm:text-5xl font-bold text-white">0</div>
+            <div class="text-xs sm:text-sm text-roseGold/85 mt-1">Dias</div>
+          </div>
+          <div class="rounded-2xl bg-vinho-950/65 border border-dourado/20 p-4 text-center">
+            <div id="count-hours" class="font-serif text-4xl sm:text-5xl font-bold text-roseGold">00</div>
+            <div class="text-xs sm:text-sm text-roseGold/85 mt-1">Horas</div>
+          </div>
+          <div class="rounded-2xl bg-vinho-950/65 border border-dourado/20 p-4 text-center">
+            <div id="count-minutes" class="font-serif text-4xl sm:text-5xl font-bold text-dourado">00</div>
+            <div class="text-xs sm:text-sm text-roseGold/85 mt-1">Minutos</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GALERIA DE 10 MOMENTOS COM COMPRESSÃO E FALLBACK -->
+      <section aria-labelledby="gallery-title" class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-dourado">10 Momentos</p>
+            <h3 id="gallery-title" class="font-serif text-3xl sm:text-4xl font-semibold text-white">Galeria de memórias</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="bulk-photos-input" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-roseGold to-dourado text-vinho-950 font-semibold text-sm shadow hover:brightness-105 active:scale-95 transition">
+              <span>📷</span>
+              <span>Adicionar várias fotos</span>
+            </label>
+            <input id="bulk-photos-input" type="file" accept="image/*" multiple class="hidden" />
+            <input id="single-photo-input" type="file" accept="image/*" class="hidden" />
+            <button id="reset-gallery-btn" type="button" class="px-4 py-2.5 rounded-2xl bg-vinho-800/80 hover:bg-vinho-700 text-roseGold border border-dourado/25 text-sm font-medium transition">
+              Resetar fotos
+            </button>
+          </div>
+        </div>
+
+        <div id="storage-status-box" class="rounded-2xl bg-vinho-950/70 border border-dourado/20 px-4 py-3 mb-6 text-xs sm:text-sm text-roseGold/95 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span id="storage-summary">0 de 10 fotos carregadas • Espaço usado: 0 KB</span>
+          <span id="storage-mode-badge" class="text-dourado font-medium">Armazenamento: localStorage</span>
+        </div>
+
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- 3. MÚSICA FUNCIONAL (LINK + UPLOAD + FALLBACK SINTETIZADOR) -->
+      <section aria-labelledby="music-title" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-dourado">Trilha sonora</p>
+          <h3 id="music-title" class="font-serif text-3xl sm:text-4xl font-semibold text-white">Nossa música</h3>
+          <p class="text-roseGold/85 text-sm mt-1">
+            Cole um link direto (`.mp3`, `.ogg`, `.wav`, `.m4a`), do YouTube ou do Spotify — ou envie um arquivo de áudio do seu aparelho.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="md:col-span-2 flex gap-2">
+            <input id="music-url-input" type="url" placeholder="https://open.spotify.com/track/... ou youtube.com/watch?v=... ou .../musica.mp3" class="w-full px-4 py-3 rounded-2xl bg-vinho-950/80 border border-dourado/30 text-white text-sm placeholder:text-roseGold/50 focus:outline-none focus:border-dourado" />
+            <button id="save-music-url-btn" type="button" class="shrink-0 px-5 py-3 rounded-2xl bg-dourado text-vinho-950 font-semibold text-sm hover:brightness-105 active:scale-95 transition">
+              Aplicar
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <label for="music-file-input" class="cursor-pointer flex-1 text-center px-4 py-3 rounded-2xl bg-vinho-800/90 hover:bg-vinho-700 border border-dourado/30 text-dourado text-sm font-medium transition">
+              🎵 Arquivo local
+            </label>
+            <input id="music-file-input" type="file" accept=".mp3,.m4a,.ogg,.wav,audio/*" class="hidden" />
+            <button id="clear-music-btn" type="button" class="px-3.5 py-3 rounded-2xl bg-vinho-950/80 hover:bg-vinho-800 border border-dourado/20 text-roseGold text-sm transition" title="Limpar música">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="music-player-container" class="rounded-2xl bg-vinho-950/75 border border-dourado/25 p-4 sm:p-5"></div>
+      </section>
+
+      <!-- 4. TEXTINHOS DE AMOR COM EDIÇÃO E MODO LEITURA -->
+      <section aria-labelledby="texts-title" class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-dourado">Declarações</p>
+            <h3 id="texts-title" class="font-serif text-3xl sm:text-4xl font-semibold text-white">Textinhos de amor</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="toggle-edit-love-btn" type="button" class="px-4 py-2.5 rounded-xl bg-vinho-950/80 hover:bg-vinho-800 border border-dourado/30 text-roseGold text-sm font-medium transition">
+              ✏️ Editar texto
+            </button>
+            <button id="reading-mode-btn" type="button" class="px-4 py-2.5 rounded-xl bg-vinho-800/80 hover:bg-vinho-700 border border-dourado/30 text-dourado text-sm font-medium transition">
+              📖 Modo leitura
+            </button>
+          </div>
+        </div>
+
+        <div id="love-tabs" class="flex gap-2 overflow-x-auto pb-2 mb-5"></div>
+
+        <article id="love-card" class="rounded-3xl p-6 sm:p-8 light-letter shadow-xl border border-dourado/40">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <span id="love-badge" class="inline-block text-xs uppercase tracking-widest text-vinho-700 font-semibold mb-1"></span>
+              <h4 id="love-card-title" class="font-serif text-2xl sm:text-3xl font-bold text-vinho-900"></h4>
+            </div>
+            <button id="copy-love-btn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-vinho-900 text-dourado text-xs sm:text-sm font-medium hover:bg-vinho-800 active:scale-95 transition">
+              Copiar texto
+            </button>
+          </div>
+
+          <p id="love-card-body" class="text-vinho-900/90 text-base sm:text-lg leading-relaxed whitespace-pre-line"></p>
+
+          <div id="love-editor" class="hidden mt-4 space-y-3">
+            <input id="love-title-input" type="text" class="w-full px-4 py-2.5 rounded-xl bg-white border border-vinho-900/20 text-vinho-950 font-serif text-xl" />
+            <textarea id="love-body-input" rows="6" class="w-full px-4 py-3 rounded-xl bg-white border border-vinho-900/20 text-vinho-950 text-base leading-relaxed"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="save-love-btn" type="button" class="px-5 py-2.5 rounded-xl bg-vinho-900 text-dourado text-sm font-semibold hover:bg-vinho-800 transition">
+                Salvar alteração
+              </button>
+              <button id="reset-love-btn" type="button" class="px-4 py-2.5 rounded-xl bg-vinho-900/10 text-vinho-950 text-sm font-medium hover:bg-vinho-900/20 transition">
+                Restaurar padrão
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 5. COMPARTILHAR & PUBLICAR -->
+      <section aria-labelledby="share-title" class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-dourado">Enviar para ela</p>
+            <h3 id="share-title" class="font-serif text-3xl font-semibold text-white">Link para abrir no celular</h3>
+            <p class="text-roseGold/85 text-sm mt-1">
+              Lembrete: fotos enviadas pelo seletor local ficam no navegador deste aparelho a menos que sejam publicadas/hospedadas juntas.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button id="copy-whatsapp-msg-btn" type="button" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
+              Copiar msg WhatsApp
+            </button>
+            <button id="open-deploy-modal-btn" type="button" class="px-4 py-3 rounded-2xl bg-dourado text-vinho-950 text-sm font-semibold hover:brightness-105 transition">
+              Como publicar grátis
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL LIGHTBOX -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="max-w-xl w-full glass-card rounded-3xl overflow-hidden border border-dourado/35 shadow-2xl">
+      <div class="relative bg-vinho-950 flex items-center justify-center max-h-[65vh] overflow-hidden">
+        <img id="lightbox-img" src="" alt="" class="w-full h-full object-contain max-h-[65vh]" />
+        <button id="close-lightbox-btn" type="button" class="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/85 transition" aria-label="Fechar foto">✕</button>
+      </div>
+      <div class="p-5">
+        <h4 id="lightbox-title" class="font-serif text-2xl font-semibold text-dourado"></h4>
+        <p id="lightbox-caption" class="text-sm text-roseGold/95 mt-1 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MODO LEITURA -->
+  <div id="reading-modal" class="fixed inset-0 z-50 hidden bg-vinho-950/95 backdrop-blur-md overflow-y-auto p-4 sm:p-8" role="dialog" aria-modal="true">
+    <div class="max-w-2xl mx-auto light-letter rounded-3xl p-6 sm:p-10 shadow-2xl border border-dourado/50">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <span class="text-xs uppercase tracking-[0.2em] text-vinho-700 font-semibold">Modo Leitura</span>
+        <button id="close-reading-btn" type="button" class="px-4 py-2 rounded-full bg-vinho-900 text-dourado text-sm font-medium hover:bg-vinho-800 transition">Fechar</button>
+      </div>
+      <h3 id="reading-title" class="font-serif text-3xl sm:text-4xl font-bold text-vinho-950 mb-4"></h3>
+      <p id="reading-body" class="text-vinho-900 text-lg leading-relaxed whitespace-pre-line"></p>
+    </div>
+  </div>
+
+  <!-- MODAL COMO PUBLICAR -->
+  <div id="deploy-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="max-w-lg w-full glass-card rounded-3xl p-6 sm:p-7 border border-dourado/35 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-dourado">Como publicar grátis</h3>
+        <button id="close-deploy-btn" type="button" class="w-9 h-9 rounded-full bg-vinho-800 text-white flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-sm text-roseGold/90 leading-relaxed">
+        Salve este arquivo como <code class="text-dourado">index.html</code> e envie para um serviço gratuito:
+      </p>
+      <ol class="space-y-3 text-sm text-creme/95 list-decimal list-inside">
+        <li><strong class="text-dourado">Netlify Drop:</strong> acesse app.netlify.com/drop e arraste a pasta com o <code class="text-roseGold">index.html</code>.</li>
+        <li><strong class="text-dourado">GitHub Pages:</strong> crie um repositório público, suba o <code class="text-roseGold">index.html</code> e ative o Pages em Settings.</li>
+        <li><strong class="text-dourado">Vercel:</strong> importe o repositório ou faça deploy gratuito e envie o link no WhatsApp.</li>
+      </ol>
+      <p class="text-xs text-roseGold/80 bg-vinho-950/70 p-3 rounded-xl border border-dourado/20">
+        Importante: fotos enviadas pelo seletor local ficam no navegador deste dispositivo a menos que sejam publicadas/hospedadas juntas no projeto.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const MEMORIES = [
+      { id: 1, title: 'Seu sorriso no espelho', tag: 'Ela', caption: 'Esse jeitinho doce e confiante me conquista todos os dias.' },
+      { id: 2, title: 'Meu sorriso por você', tag: 'Ele', caption: 'A felicidade mais sincera sempre aparece quando penso em nós.' },
+      { id: 3, title: 'Olhar que acalma', tag: 'Ela', caption: 'Um segundo olhando para você já apaga o cansaço da semana.' },
+      { id: 4, title: 'Fofura de ursinho', tag: 'Ela', caption: 'Até com filtro divertido você continua sendo a mulher mais linda do mundo.' },
+      { id: 5, title: 'Buquê de rosa vermelha', tag: 'Flores', caption: 'Flores bonitas passam, mas o meu amor por você só floresce mais.' },
+      { id: 6, title: 'Brilho da noite', tag: 'Ela', caption: 'Seu brilho próprio ilumina até as madrugadas mais escuras.' },
+      { id: 7, title: 'Cachos dourados', tag: 'Detalhes', caption: 'Cada cacho seu tem história, carinho e beleza única.' },
+      { id: 8, title: 'Nossa silhueta', tag: 'Casal', caption: 'Mesmo só no contorno e na sombra, é impossível errar: somos nós.' },
+      { id: 9, title: 'Selfie na madrugada', tag: 'Juntos', caption: 'Sorrisos colados, noite tranquila e a certeza de estar no lugar certo.' },
+      { id: 10, title: 'Encostadinhos no sofá', tag: 'Juntos', caption: 'O meu porto seguro favorito tem o seu rosto ao lado do meu.' }
+    ];
+
+    const DEFAULT_LOVE_TEXTS = [
+      { tab: 'Bom dia', badge: 'Para começar o dia', title: 'Bom dia, meu bem', body: 'Que o seu dia seja tão leve e bonito quanto o seu sorriso. Se o mundo pesar em algum momento, lembra que eu estou torcendo por você e contando as horas para te abraçar.' },
+      { tab: 'Saudade', badge: 'Abraço à distância', title: 'Quando bater a saudade', body: 'Fecha os olhos por um instante e puxa o ar devagar. Logo menos a gente transforma distância em beijo, risada e cafuné.' },
+      { tab: 'Por que te amo', badge: 'Do fundo do peito', title: 'Por que eu te amo tanto', body: 'Eu te amo pelo seu coração, pela sua força, pelas nossas piadas internas e até pelos dias em que a gente só fica quieto.' },
+      { tab: 'Planos', badge: 'Futuro juntos', title: 'Tudo o que ainda vamos viver', body: 'Quero muitas viagens, fotos novas, cafés sem pressa, conquistas comemoradas juntos e uma casa cheia de paz.' },
+      { tab: 'Carta', badge: 'Para guardar', title: 'Minha carta para você', body: 'Obrigado por existir na minha vida e por deixar tudo mais colorido. Em todas as vidas eu escolheria você de novo.' }
+    ];
+
+    const KEYS = {
+      photos: 'casal_surpresa_fotos_v2',
+      datetime: 'casal_surpresa_dt_v2',
+      musicUrl: 'casal_surpresa_music_url_v2',
+      loveTexts: 'casal_surpresa_love_v2'
+    };
+
+    // Estado em memória (fallback caso localStorage estoure quota)
+    let photos = Array(10).fill('');
+    let storageMode = 'localStorage';
+    let loveTexts = JSON.parse(JSON.stringify(DEFAULT_LOVE_TEXTS));
+    let activeLoveIndex = 0;
+    let replaceSlotIndex = null;
+    let localAudioObjectUrl = null;
+    let activeMusicUrl = '';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function createFloatingHearts() {
+      const container = document.getElementById('hearts-container');
+      for (let i = 0; i < 14; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart-particle text-lg sm:text-2xl';
+        heart.textContent = i % 3 === 0 ? '♥' : '♡';
+        heart.style.left = `${(i * 100) / 14 + (Math.random() * 4 - 2)}%`;
+        heart.style.setProperty('--duration', `${9 + Math.random() * 8}s`);
+        heart.style.setProperty('--delay', `${-Math.random() * 12}s`);
+        container.appendChild(heart);
+      }
+    }
+
+    // =========================================================================
+    // FOTOS: COMPRESSÃO VIA CANVAS + PERSISTÊNCIA COM FALLBACK EM MEMÓRIA
+    // =========================================================================
+    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(typeof e.target.result === 'string' ? e.target.result : '');
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function savePhotos() {
+      try {
+        const payload = JSON.stringify(photos);
+        localStorage.setItem(KEYS.photos, payload);
+        storageMode = 'localStorage';
+        updateStorageStatus(payload.length);
+      } catch (err) {
+        storageMode = 'memória (quota atingida)';
+        updateStorageStatus(JSON.stringify(photos).length);
+        showToast('Espaço do navegador cheio: fotos mantidas apenas nesta sessão.');
+      }
+    }
+
+    function updateStorageStatus(bytesApprox = 0) {
+      const count = photos.filter(Boolean).length;
+      const kb = Math.round(bytesApprox / 1024);
+      document.getElementById('storage-summary').textContent = `${count} de 10 fotos carregadas • Espaço usado: ~${kb} KB`;
+      document.getElementById('storage-mode-badge').textContent = `Armazenamento: ${storageMode}`;
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+
+      MEMORIES.forEach((item, idx) => {
+        const src = photos[idx] || '';
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl overflow-hidden bg-vinho-950/75 border border-dourado/20 hover:border-dourado/55 transition shadow-lg flex flex-col';
+
+        const mediaHtml = src
+          ? `<button type="button" data-view="${idx}" class="aspect-[4/5] w-full overflow-hidden bg-vinho-900 block">
+               <img src="${src}" alt="${item.title}" class="w-full h-full object-cover hover:scale-105 transition duration-500" />
+             </button>`
+          : `<button type="button" data-replace="${idx}" class="aspect-[4/5] w-full bg-gradient-to-br from-vinho-800/80 via-vinho-900 to-vinho-950 flex flex-col items-center justify-center p-6 text-center">
+               <div class="w-14 h-14 rounded-full bg-dourado/15 border border-dourado/35 flex items-center justify-center text-dourado text-2xl mb-3">♥</div>
+               <span class="text-xs uppercase tracking-widest text-dourado/90">Momento ${item.id} de 10</span>
+               <span class="text-xs text-roseGold/75 mt-1">Toque para adicionar foto</span>
+             </button>`;
+
+        card.innerHTML = `
+          ${mediaHtml}
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-dourado">${item.tag} • #${item.id}</span>
+              <h4 class="font-serif text-xl font-semibold text-white mt-0.5">${item.title}</h4>
+              <p class="text-xs text-roseGold/85 mt-1">${item.caption}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-replace="${idx}" class="flex-1 py-2 px-3 rounded-xl bg-vinho-800 hover:bg-vinho-700 text-dourado text-xs font-medium transition">
+                ${src ? 'Substituir' : 'Adicionar'}
+              </button>
+              ${src ? `<button type="button" data-remove="${idx}" class="py-2 px-3 rounded-xl bg-vinho-950 hover:bg-red-950/70 border border-roseGold/25 text-roseGold text-xs font-medium transition">Remover</button>` : ''}
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-view]')?.addEventListener('click', () => openLightbox(src, item.title, item.caption));
+        card.querySelectorAll('[data-replace]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            replaceSlotIndex = idx;
+            document.getElementById('single-photo-input').click();
+          });
+        });
+        card.querySelector('[data-remove]')?.addEventListener('click', () => {
+          photos[idx] = '';
+          savePhotos();
+          renderGallery();
+          showToast(`Foto #${item.id} removida.`);
+        });
+
+        grid.appendChild(card);
+      });
+
+      updateStorageStatus(JSON.stringify(photos).length);
+    }
+
+    // =========================================================================
+    // CONTADOR DE TEMPO (DATA + HORA)
+    // =========================================================================
+    function updateCounter() {
+      const val = document.getElementById('start-datetime-input').value;
+      const start = new Date(val);
+      const now = new Date();
+      if (!val || Number.isNaN(start.getTime()) || start > now) {
+        ['count-years', 'count-days'].forEach((id) => (document.getElementById(id).textContent = '0'));
+        ['count-hours', 'count-minutes'].forEach((id) => (document.getElementById(id).textContent = '00'));
+        return;
+      }
+
+      let years = now.getFullYear() - start.getFullYear();
+      const anniv = new Date(start);
+      anniv.setFullYear(start.getFullYear() + years);
+      if (anniv > now) {
+        years -= 1;
+        anniv.setFullYear(start.getFullYear() + years);
+      }
+      const diffMins = Math.floor((now - anniv) / 60000);
+      const days = Math.floor(diffMins / (60 * 24));
+      const hours = Math.floor((diffMins % (60 * 24)) / 60);
+      const minutes = diffMins % 60;
+
+      document.getElementById('count-years').textContent = String(Math.max(0, years));
+      document.getElementById('count-days').textContent = String(Math.max(0, days));
+      document.getElementById('count-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('count-minutes').textContent = String(minutes).padStart(2, '0');
+    }
+
+    // =========================================================================
+    // MÚSICA: DETECÇÃO AUTOMÁTICA + UPLOAD + SINTETIZADOR FALLBACK
+    // =========================================================================
+    let audioCtx = null;
+    let synthTimer = null;
+    let synthPlaying = false;
+
+    function stopSynth() {
+      synthPlaying = false;
+      clearInterval(synthTimer);
+      synthTimer = null;
+    }
+
+    function parseYouTubeId(url) {
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : '';
+    }
+
+    function parseSpotifyEmbed(url) {
+      const m = url.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
+      return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : '';
+    }
+
+    function isDirectAudioUrl(url) {
+      return /\.(mp3|ogg|wav|m4a)(\?.*)?$/i.test(url) || url.startsWith('blob:') || url.startsWith('data:audio/');
+    }
+
+    function renderMusicPlayer(source, isLocalFile = false) {
+      stopSynth();
+      const box = document.getElementById('music-player-container');
+
+      if (!source) {
+        box.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold text-white">Nenhuma música vinculada ainda</p>
+              <p class="text-xs text-roseGold/80">Você pode tocar uma melodia suave sintetizada aqui dentro enquanto lê.</p>
+            </div>
+            <button id="synth-toggle-btn" type="button" class="px-5 py-2.5 rounded-xl bg-dourado text-vinho-950 text-sm font-semibold hover:brightness-105 transition">
+              ▶ Tocar melodia suave
+            </button>
+          </div>
+        `;
+        document.getElementById('synth-toggle-btn').addEventListener('click', () => {
+          const btn = document.getElementById('synth-toggle-btn');
+          if (!synthPlaying) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            synthPlaying = true;
+            const chord = () => {
+              if (!audioCtx || !synthPlaying) return;
+              const now = audioCtx.currentTime;
+              [261.63, 329.63, 392.0, 493.88].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + i * 0.28);
+                gain.gain.setValueAtTime(0.0001, now + i * 0.28);
+                gain.gain.exponentialRampToValueAtTime(0.03, now + i * 0.28 + 0.35);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.28 + 2.4);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.28);
+                osc.stop(now + i * 0.28 + 2.5);
+              });
+            };
+            chord();
+            synthTimer = setInterval(chord, 3400);
+            btn.textContent = '❚❚ Pausar melodia';
+          } else {
+            stopSynth();
+            btn.textContent = '▶ Tocar melodia suave';
+          }
+        });
+        return;
+      }
+
+      if (isDirectAudioUrl(source)) {
+        box.innerHTML = `
+          <p class="text-xs text-dourado uppercase tracking-wider mb-2">${isLocalFile ? 'Áudio local carregado' : 'Áudio direto'}</p>
+          <audio controls src="${source}" class="w-full rounded-xl"></audio>
+        `;
+        return;
+      }
+
+      const ytId = parseYouTubeId(source);
+      if (ytId) {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
+              <iframe src="https://www.youtube.com/embed/${ytId}" title="Música no YouTube" class="w-full h-full" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
+            <a href="${source}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs text-dourado underline">Abrir no YouTube / app</a>
+          </div>
+        `;
+        return;
+      }
+
+      const spotifyEmbed = parseSpotifyEmbed(source);
+      if (spotifyEmbed) {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <iframe src="${spotifyEmbed}" title="Música no Spotify" class="w-full h-40 rounded-xl" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            <a href="${source}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs text-dourado underline">Abrir no Spotify</a>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-white">Link salvo</p>
+            <p class="text-xs text-roseGold/85 break-all">${source}</p>
+          </div>
+          <a href="${source}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-4 py-2.5 rounded-xl bg-dourado text-vinho-950 text-sm font-semibold">Abrir link</a>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TEXTINHOS DE AMOR
+    // =========================================================================
+    function saveLoveTexts() {
+      try {
+        localStorage.setItem(KEYS.loveTexts, JSON.stringify(loveTexts));
+      } catch (e) {}
+    }
+
+    function renderLoveTexts() {
+      const tabs = document.getElementById('love-tabs');
+      tabs.innerHTML = '';
+      loveTexts.forEach((item, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = item.tab;
+        b.className = `shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition ${
+          i === activeLoveIndex ? 'bg-dourado text-vinho-950 font-semibold' : 'bg-vinho-950/70 text-roseGold border border-dourado/25'
+        }`;
+        b.addEventListener('click', () => {
+          activeLoveIndex = i;
+          document.getElementById('love-editor').classList.add('hidden');
+          renderLoveTexts();
+        });
+        tabs.appendChild(b);
+      });
+
+      const cur = loveTexts[activeLoveIndex];
+      document.getElementById('love-badge').textContent = cur.badge;
+      document.getElementById('love-card-title').textContent = cur.title;
+      document.getElementById('love-card-body').textContent = cur.body;
+      document.getElementById('love-title-input').value = cur.title;
+      document.getElementById('love-body-input').value = cur.body;
+    }
+
+    function openLightbox(src, title, caption) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox-caption').textContent = caption;
+      const m = document.getElementById('lightbox-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('Não foi possível copiar.'); }
+      document.body.removeChild(ta);
+    }
+
+    function init() {
+      createFloatingHearts();
+
+      try {
+        const savedPhotos = JSON.parse(localStorage.getItem(KEYS.photos) || 'null');
+        if (Array.isArray(savedPhotos)) photos = savedPhotos.slice(0, 10).concat(Array(10).fill('')).slice(0, 10);
+      } catch (e) {}
+
+      try {
+        const savedLove = JSON.parse(localStorage.getItem(KEYS.loveTexts) || 'null');
+        if (Array.isArray(savedLove) && savedLove.length === DEFAULT_LOVE_TEXTS.length) loveTexts = savedLove;
+      } catch (e) {}
+
+      const dtInput = document.getElementById('start-datetime-input');
+      const savedDt = localStorage.getItem(KEYS.datetime);
+      if (savedDt) {
+        dtInput.value = savedDt;
+      } else {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() - 1);
+        dtInput.value = d.toISOString().slice(0, 16);
+      }
+
+      const savedMusic = localStorage.getItem(KEYS.musicUrl) || '';
+      activeMusicUrl = savedMusic;
+      document.getElementById('music-url-input').value = savedMusic;
+      renderMusicPlayer(savedMusic, false);
+
+      updateCounter();
+      setInterval(updateCounter, 30000);
+      renderGallery();
+      renderLoveTexts();
+
+      document.getElementById('open-surprise-btn').addEventListener('click', () => {
+        document.getElementById('welcome-screen').classList.add('hidden');
+        document.getElementById('main-content').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      dtInput.addEventListener('change', () => {
+        localStorage.setItem(KEYS.datetime, dtInput.value);
+        updateCounter();
+      });
+
+      document.getElementById('bulk-photos-input').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 10);
+        if (!files.length) return;
+        showToast('Comprimindo fotos...');
+        const compressed = await Promise.all(files.map((f) => compressImageFile(f)));
+        compressed.forEach((dataUrl, i) => {
+          if (dataUrl) photos[i] = dataUrl;
+        });
+        savePhotos();
+        renderGallery();
+        e.target.value = '';
+        showToast(`${compressed.filter(Boolean).length} foto(s) adicionada(s)!`);
+      });
+
+      document.getElementById('single-photo-input').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || replaceSlotIndex === null) return;
+        const compressed = await compressImageFile(file);
+        if (compressed) {
+          photos[replaceSlotIndex] = compressed;
+          savePhotos();
+          renderGallery();
+          showToast('Foto atualizada!');
+        }
+        replaceSlotIndex = null;
+        e.target.value = '';
+      });
+
+      document.getElementById('reset-gallery-btn').addEventListener('click', () => {
+        photos = Array(10).fill('');
+        try { localStorage.removeItem(KEYS.photos); } catch (e) {}
+        storageMode = 'localStorage';
+        renderGallery();
+        showToast('Galeria resetada.');
+      });
+
+      document.getElementById('save-music-url-btn').addEventListener('click', () => {
+        const url = document.getElementById('music-url-input').value.trim();
+        if (localAudioObjectUrl) {
+          URL.revokeObjectURL(localAudioObjectUrl);
+          localAudioObjectUrl = null;
+        }
+        activeMusicUrl = url;
+        try { localStorage.setItem(KEYS.musicUrl, url); } catch (e) {}
+        renderMusicPlayer(url, false);
+        showToast(url ? 'Música aplicada!' : 'Campo de música limpo.');
+      });
+
+      document.getElementById('music-file-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (localAudioObjectUrl) URL.revokeObjectURL(localAudioObjectUrl);
+        localAudioObjectUrl = URL.createObjectURL(file);
+        activeMusicUrl = '';
+        document.getElementById('music-url-input').value = file.name;
+        renderMusicPlayer(localAudioObjectUrl, true);
+        showToast(`Tocando ${file.name}`);
+      });
+
+      document.getElementById('clear-music-btn').addEventListener('click', () => {
+        if (localAudioObjectUrl) {
+          URL.revokeObjectURL(localAudioObjectUrl);
+          localAudioObjectUrl = null;
+        }
+        activeMusicUrl = '';
+        document.getElementById('music-url-input').value = '';
+        try { localStorage.removeItem(KEYS.musicUrl); } catch (e) {}
+        renderMusicPlayer('', false);
+        showToast('Música removida.');
+      });
+
+      document.getElementById('toggle-edit-love-btn').addEventListener('click', () => {
+        document.getElementById('love-editor').classList.toggle('hidden');
+      });
+
+      document.getElementById('save-love-btn').addEventListener('click', () => {
+        loveTexts[activeLoveIndex].title = document.getElementById('love-title-input').value.trim() || loveTexts[activeLoveIndex].title;
+        loveTexts[activeLoveIndex].body = document.getElementById('love-body-input').value;
+        saveLoveTexts();
+        document.getElementById('love-editor').classList.add('hidden');
+        renderLoveTexts();
+        showToast('Textinho salvo!');
+      });
+
+      document.getElementById('reset-love-btn').addEventListener('click', () => {
+        loveTexts[activeLoveIndex] = { ...DEFAULT_LOVE_TEXTS[activeLoveIndex] };
+        saveLoveTexts();
+        document.getElementById('love-editor').classList.add('hidden');
+        renderLoveTexts();
+        showToast('Texto restaurado.');
+      });
+
+      document.getElementById('copy-love-btn').addEventListener('click', () => {
+        const cur = loveTexts[activeLoveIndex];
+        copyText(`${cur.title}
+
+${cur.body}`, 'Textinho copiado!');
+      });
+
+      document.getElementById('reading-mode-btn').addEventListener('click', () => {
+        const cur = loveTexts[activeLoveIndex];
+        document.getElementById('reading-title').textContent = cur.title;
+        document.getElementById('reading-body').textContent = cur.body;
+        document.getElementById('reading-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-reading-btn').addEventListener('click', () => document.getElementById('reading-modal').classList.add('hidden'));
+
+      document.getElementById('close-lightbox-btn').addEventListener('click', () => {
+        const m = document.getElementById('lightbox-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      const copyWhatsapp = () => {
+        const msg = `Oi amor, fiz uma surpresa para você abrir no celular: ${window.location.href}`;
+        copyText(msg, 'Mensagem do WhatsApp copiada!');
+      };
+      document.getElementById('copy-whatsapp-msg-btn').addEventListener('click', copyWhatsapp);
+      document.getElementById('share-btn-top').addEventListener('click', copyWhatsapp);
+
+      const deployModal = document.getElementById('deploy-modal');
+      document.getElementById('open-deploy-modal-btn').addEventListener('click', () => {
+        deployModal.classList.remove('hidden');
+        deployModal.classList.add('flex');
+      });
+      document.getElementById('close-deploy-btn').addEventListener('click', () => {
+        deployModal.classList.add('hidden');
+        deployModal.classList.remove('flex');
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
